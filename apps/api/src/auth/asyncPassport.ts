@@ -1,3 +1,5 @@
+import { logError } from "../errors/logError";
+
 export type DoneCallback = (err: unknown, result?: unknown) => void;
 
 /**
@@ -56,7 +58,7 @@ export function asyncPassport<F extends (...args: never[]) => Promise<unknown>>(
     void Promise.resolve()
       .then(() => handler(...guardedArgs))
       .catch((e: unknown) => {
-        console.error(`[auth] ${label} failed`, e);
+        logError(`auth.${label}`, e);
         guardedDone(e);
       });
   };

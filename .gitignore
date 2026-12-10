@@ -24,6 +24,9 @@ __pycache__
 # Scratch ledger written by the repeated PR review (docs/REPEATED_REVIEW_OF_PR.md)
 .review-ledger.md
 
+# Logs gathered by infra/scripts/alarm-logs.sh; may contain personal information
+alarm-logs-*.txt
+
 # misc
 
 npm-debug.log*

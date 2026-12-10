@@ -35,6 +35,8 @@ import { getEnvVar, isTestAuthBypassEnabled } from "./utils/env";
 import { asyncPassport, toGoogleAccount } from "./auth";
 import type { DoneCallback, SessionUser } from "./auth";
 import { installProcessErrorHandlers } from "./errors/processErrorHandlers";
+import { logError } from "./errors/logError";
+import { expressErrorHandler } from "./errors/expressErrorHandler";
 import { perfMiddleware, perfOptionsFromEnv } from "./perf";
 
 // Type assertion to work around passport type declaration issues
@@ -199,7 +201,7 @@ passport.use(
       // Send the email
       const sendEmail = async () => {
         if (!client) {
-          console.error("SES client not initialized");
+          logError("email.send", "SES client not initialized");
           return;
         }
         try {
@@ -207,7 +209,7 @@ passport.use(
           await client.send(command);
           console.log("Email sent successfully");
         } catch (error) {
-          console.error("Error sending email", error);
+          logError("email.send", error);
         }
       };
 
@@ -477,10 +479,7 @@ app.post(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (err: any, _user: any, info: any) => {
         if (err) {
-          console.error(`[Auth Error] Magic link email send failed.`, {
-            email,
-            err,
-          });
+          logError("auth.magicLink.send", err, { req, extra: { email } });
           return next(err);
         }
         console.warn(`[Auth Failed] Magic link email send rejected.`, {
@@ -506,6 +505,9 @@ app.post(
 //     });
 //   },
 // );
+
+// Last, so it catches errors passed to `next(err)` by everything above.
+app.use(expressErrorHandler);
 
 const server = app.listen(port, () => {
   console.log(`[server]: Server is running at http://localhost:${port}`);

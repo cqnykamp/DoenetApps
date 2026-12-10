@@ -10,5 +10,5 @@
 // Import from here, not from a source file.
 
 export { perfQueryExtension } from "./prismaExtension";
-export { perfMiddleware, perfOptionsFromEnv } from "./middleware";
+export { perfMiddleware, perfOptionsFromEnv, routePattern } from "./middleware";
 export type { PerfOptions } from "./middleware";

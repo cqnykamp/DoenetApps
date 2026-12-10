@@ -760,6 +760,27 @@ Resources:
         - !Ref EnvironmentName
       QueryString: "fields @timestamp | filter type = 'perf.request' | stats count(*) as requests, pct(durMs, 50) as p50, pct(durMs, 95) as p95, pct(durMs, 99) as p99, pct(dbMs, 95) as dbP95, avg(queries) as avgQueries, max(queries) as maxQueries by method, route | sort p95 desc | limit 100"
 
+  # Saved queries for investigating an alarm; the 5XX alarm's description
+  # (service-common.yml) points to them. infra/scripts/alarm-logs.sh runs the
+  # same ones from the command line.
+  ErrorsRecentQuery:
+    Type: AWS::Logs::QueryDefinition
+    Condition: IsDoenetService
+    Properties:
+      Name: !Sub "${EnvironmentName}/errors/recent"
+      LogGroupNames:
+        - !Ref EnvironmentName
+      QueryString: "fields @timestamp, context, method, route, error.message, @message | filter type = 'error' | sort @timestamp desc | limit 200"
+
+  Errors5xxByRouteQuery:
+    Type: AWS::Logs::QueryDefinition
+    Condition: IsDoenetService
+    Properties:
+      Name: !Sub "${EnvironmentName}/errors/5xx-by-route"
+      LogGroupNames:
+        - !Ref EnvironmentName
+      QueryString: "filter type = 'perf.request' and status >= 500 | stats count(*) as count, min(@timestamp) as first, max(@timestamp) as last by method, route, status | sort count desc"
+
   PerfDashboard:
     Type: AWS::CloudWatch::Dashboard
     Condition: IsDoenetService

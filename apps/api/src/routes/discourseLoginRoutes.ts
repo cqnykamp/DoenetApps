@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import base64url from "base64url";
 import crypto from "crypto";
 import { prisma } from "../model";
+import { logError } from "../errors/logError";
 
 export const discourseRouter = express.Router();
 
@@ -102,7 +103,7 @@ discourseRouter.get("/sso", async (req: Request, res: Response) => {
       `${returnUrl}?sso=${encodeURIComponent(ssoResponse)}&sig=${responseSig}`,
     );
   } catch (error) {
-    console.error("Error in Discourse SSO:", error);
+    logError("discourse.sso", error, { req });
     return res.redirect("/");
   }
 });

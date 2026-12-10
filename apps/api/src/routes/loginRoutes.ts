@@ -7,6 +7,7 @@ import { convertUUID } from "../utils/uuid";
 import { isTestAuthBypassEnabled } from "../utils/env";
 import { UserInfoWithEmail } from "../types";
 import { toGoogleAccount } from "../auth";
+import { logError } from "../errors/logError";
 
 // Type assertion to work around passport type declaration issues
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -52,7 +53,7 @@ async function landingPageAfterGoogleLogin(req: Request): Promise<string> {
     // The login itself already succeeded -- only the name check failed. Letting
     // them in beats failing a good login: `AssignmentViewer` still refuses to
     // start an assignment without a name.
-    console.error("[Auth] Could not check name after Google login", e);
+    logError("auth.google.nameCheck", e);
     return "/";
   }
 }
@@ -101,10 +102,7 @@ loginRouter.get(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (err: any, user: Express.User | false | null, info: any) => {
         if (err) {
-          console.error(`[Auth Error] Server error during magic link login:`, {
-            ...tokenCtx,
-            err,
-          });
+          logError("auth.magicLink.login", err, { req, extra: tokenCtx });
           return next(err);
         }
 
@@ -120,9 +118,9 @@ loginRouter.get(
 
         req.logIn(user, async (loginErr) => {
           if (loginErr) {
-            console.error(`[Auth Error] Session creation failed:`, {
-              ...tokenCtx,
-              err: loginErr,
+            logError("auth.magicLink.session", loginErr, {
+              req,
+              extra: tokenCtx,
             });
             return next(loginErr);
           }
@@ -133,10 +131,11 @@ loginRouter.get(
             );
             return res.send({ user: userInfo });
           } catch (fetchErr) {
-            console.error(
-              `[Auth Error] Authentication succeeded but DB failed to fetch user info:`,
-              { ...tokenCtx, err: fetchErr },
-            );
+            // Authentication succeeded, but fetching the user's info failed.
+            logError("auth.magicLink.userInfo", fetchErr, {
+              req,
+              extra: tokenCtx,
+            });
             return next(fetchErr);
           }
         });
@@ -205,6 +204,6 @@ async function logoutFromDiscourse(user: UserInfoWithEmail) {
       },
     );
   } catch (error) {
-    console.error(`Failed to logout of Discourse: ${error}`);
+    logError("discourse.logout", error);
   }
 }

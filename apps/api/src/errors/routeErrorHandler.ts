@@ -6,6 +6,7 @@ import {
   PermissionDeniedRedirectError,
 } from "../utils/error";
 import { Prisma } from "@prisma/client";
+import { logError } from "./logError";
 
 export function handleErrors(res: Response, e: unknown) {
   if (e instanceof ZodError) {
@@ -38,13 +39,13 @@ export function handleErrors(res: Response, e: unknown) {
     } else if (e.code === "P2002") {
       res.status(StatusCodes.BAD_REQUEST).json({ error: "Invalid request" });
     } else {
-      console.error(e);
+      logError("route", e, { req: res.req });
       res
         .status(StatusCodes.INTERNAL_SERVER_ERROR)
         .json({ error: "Internal Server Error" });
     }
   } else {
-    console.error(e);
+    logError("route", e, { req: res.req });
     res
       .status(StatusCodes.INTERNAL_SERVER_ERROR)
       .json({ error: "Internal Server Error" });

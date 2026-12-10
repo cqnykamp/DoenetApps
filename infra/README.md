@@ -101,6 +101,26 @@ failed deploys nothing, and running CI by hand (workflow_dispatch) doesn't
 deploy either. Re-run the failed CI jobs if the failure is flaky; otherwise
 merge a fix or a revert.
 
+## Investigating an alarm
+
+The 5XX alarm email says when it fired. To gather the logs around that time
+into one text file:
+
+```bash
+infra/scripts/alarm-logs.sh -e prod -t 2026-12-10T19:42Z
+```
+
+It logs in through AWS SSO if needed (`-h` lists the options). The file has
+the 5xx responses by route, the errors the API logged, other lines that
+mention an error, and recently stopped ECS tasks. It can contain personal
+information, such as emails in the auth errors: check it before pasting it
+into an agent or sharing it.
+
+The API logs each error as one JSON line with `"type": "error"` (see
+`apps/api/src/errors/logError.ts`), so a whole stack trace is one log event.
+Without a terminal, the same information is in Logs Insights in the saved
+queries `<env>/errors/recent` and `<env>/errors/5xx-by-route`.
+
 ## Removing an API shape
 
 Open tabs keep running the build they loaded until the user reloads or opens

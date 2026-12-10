@@ -110,9 +110,12 @@ describe("operationsRouter", () => {
     const res = await fetch(`${baseUrl}/test/broken`);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ count: "many" });
-    expect(error).toHaveBeenCalledWith(
-      expect.stringMatching(/\[Contract\].*broken/s),
-    );
+    expect(error).toHaveBeenCalledOnce();
+    expect(JSON.parse(error.mock.calls[0][0])).toMatchObject({
+      type: "error",
+      context: "contract.response",
+      operation: "broken",
+    });
     error.mockRestore();
     vi.unstubAllEnvs();
   });

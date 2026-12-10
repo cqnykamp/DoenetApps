@@ -1,3 +1,5 @@
+import { logError } from "./logError";
+
 /**
  * Last-resort process-level guard against a single request killing the server.
  *
@@ -13,11 +15,15 @@
  */
 export function installProcessErrorHandlers() {
   process.on("unhandledRejection", (reason: unknown) => {
-    console.error(
-      "[process] Unhandled promise rejection — request dropped, server continuing. " +
-        "This is a bug: the failing path should handle its own errors.",
-      reason,
-    );
+    // A dropped request and the server continuing. This is a bug: the
+    // failing path should handle its own errors.
+    logError("unhandledRejection", reason);
+  });
+
+  // Log the error that is about to crash the process as one line too, so it
+  // shows up with the others. A monitor only observes: the crash still happens.
+  process.on("uncaughtExceptionMonitor", (error: Error) => {
+    logError("uncaughtException", error);
   });
 
   // `uncaughtException` is deliberately NOT handled. A rejected promise leaves

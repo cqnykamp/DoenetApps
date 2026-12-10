@@ -787,7 +787,14 @@ Resources:
     Condition: LbIsEnabled
     Properties:
       AlarmName: !Sub "${EnvironmentName}-ALB-Extended-5XX-Errors"
-      AlarmDescription: ALB is returning 5XX errors
+      # Shown in the alarm emails, so it says where the logs are.
+      AlarmDescription: !Sub >-
+        ALB is returning 5XX errors.
+        To gather the logs around the alarm into one file, run
+        infra/scripts/alarm-logs.sh -e ${EnvironmentName} -t <alarm time, e.g. 2026-12-10T19:42Z>.
+        Or open Logs Insights
+        (https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#logsV2:logs-insights)
+        and run the saved queries ${EnvironmentName}/errors/5xx-by-route and ${EnvironmentName}/errors/recent.
       Namespace: AWS/ApplicationELB
       MetricName: HTTPCode_Target_5XX_Count
       Dimensions:

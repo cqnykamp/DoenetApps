@@ -2,6 +2,7 @@ import express, { Request, Response, Router } from "express";
 import { StatusCodes } from "http-status-codes";
 import { z } from "zod";
 import { handleErrors } from "../errors/routeErrorHandler";
+import { logError } from "../errors/logError";
 import { convertUUID } from "../utils/uuid";
 import type { AuthLevel, OperationContract } from "./defineOperation";
 
@@ -93,7 +94,9 @@ function checkResponse(contract: OperationContract, body: unknown) {
   if (responseCheckMode() === "throw") {
     throw new ContractResponseError(message);
   }
-  console.error(`[Contract] ${message}`);
+  logError("contract.response", message, {
+    extra: { operation: contract.name },
+  });
 }
 
 function expressHandler(
@@ -122,7 +125,7 @@ function expressHandler(
       res.type("application/json").send(body);
     } catch (e) {
       if (e instanceof ContractResponseError) {
-        console.error(e.message);
+        logError("contract.response", e, { req });
         res
           .status(StatusCodes.INTERNAL_SERVER_ERROR)
           .json({ error: "Internal Server Error", details: e.message });

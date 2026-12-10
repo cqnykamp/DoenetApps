@@ -33,7 +33,9 @@ Throw typed errors in query functions; `src/errors/routeErrorHandler.ts` maps th
 - `InvalidRequestError` → 400 (or specified code)
 - `ZodError` → 400 with `{ error: "Invalid data", details: ... }`
 - Prisma `P2001/P2003/P2025` → 404
-- Everything else → 500
+- Everything else → 500, logged with `logError`
+
+Log errors with `logError(context, error, { req })` from `src/errors/logError.ts`, not `console.error`. It writes one JSON line (`"type": "error"`), so a stack trace stays in a single CloudWatch event, where `infra/scripts/alarm-logs.sh` and the saved `<env>/errors/*` Logs Insights queries find it.
 
 ## UUID Convention
 

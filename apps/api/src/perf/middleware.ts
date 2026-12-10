@@ -105,7 +105,7 @@ export function perfMiddleware(options: PerfOptions) {
  * (`next(err)`), Express has already reset `baseUrl`, so only the route's
  * own path is left, e.g. `/:id`.
  */
-function routePattern(req: Request) {
+export function routePattern(req: Request) {
   if (!req.route) {
     return "unmatched";
   }
